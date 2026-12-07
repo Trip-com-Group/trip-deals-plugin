@@ -62,3 +62,10 @@ skills/trip-travel-search/SKILL.md   calling conventions for the two tools
 ## Support
 
 Open an issue in this repository.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
+
+The license covers the files in this repository. It does not grant rights to
+the Trip.com name or logo, or to the hosted service the plugin connects to.

@@ -8,5 +8,6 @@
     "url": "https://www.trip.com"
   },
   "homepage": "https://www.trip.com",
+  "license": "Apache-2.0",
   "keywords": ["travel", "hotels", "flights", "trip.com", "mcp"]
 }
