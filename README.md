@@ -65,11 +65,16 @@ the shared quota is busy; retry after a few seconds.
 ## Contents
 
 ```
-plugin.json                          package manifest
-mcp.json                             MCP server declaration
+plugin.json                          package manifest (Agent Plugins v1), read by Hermes
+mcp.json                             MCP server declaration for plugin.json
+.claude-plugin/plugin.json           the same manifest in the bundle layout ClawHub publishes
+.mcp.json                            MCP server declaration for that layout
 skills/trip-travel-search/SKILL.md   calling conventions for the two tools
 LICENSE                              Apache License 2.0
 ```
+
+The two manifests and the two MCP files describe the same plugin. Keep name,
+version, description and the server URL identical in both when changing them.
 
 ## Support
 

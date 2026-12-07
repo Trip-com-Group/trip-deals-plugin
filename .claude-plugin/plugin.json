@@ -1,0 +1,13 @@
+{
+  "name": "trip-deals",
+  "version": "0.1.0",
+  "description": "Search Trip.com hotels and flights from your agent. Read-only: results link to Trip.com, where the user books.",
+  "author": {
+    "name": "Trip.com Group",
+    "url": "https://www.trip.com"
+  },
+  "homepage": "https://www.trip.com",
+  "repository": "https://github.com/Trip-com-Group/trip-deals-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["travel", "hotels", "flights", "trip.com", "mcp"]
+}
