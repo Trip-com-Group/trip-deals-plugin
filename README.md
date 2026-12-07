@@ -15,23 +15,34 @@ follows a link.
 
 ## Install
 
-OpenClaw:
+Requires OpenClaw 2026.12 or later, or Hermes Agent 0.23 or later. No API key
+or account is needed.
+
+### OpenClaw
 
 ```bash
-openclaw plugins install clawhub:<package-name>
+git clone https://github.com/Trip-com-Group/trip-deals-plugin.git
 ```
 
-Hermes Agent (plugins are disabled until you enable them):
+```bash
+openclaw plugins install ./trip-deals-plugin --force --accept-capabilities
+```
+
+`--force` confirms a source outside ClawHub. `--accept-capabilities` accepts the
+two things the plugin declares: one MCP server and one skill.
+
+### Hermes Agent
 
 ```bash
-hermes plugins install trip-deals
+hermes plugins install Trip-com-Group/trip-deals-plugin
 ```
 
 ```bash
 hermes plugins enable trip-deals
 ```
 
-No API key or account is needed.
+Hermes installs plugins disabled, so the second command is required. When asked
+whether the plugin may replace built-in tools, answer no: it does not need to.
 
 ## Try it
 
@@ -57,11 +68,14 @@ the shared quota is busy; retry after a few seconds.
 plugin.json                          package manifest
 mcp.json                             MCP server declaration
 skills/trip-travel-search/SKILL.md   calling conventions for the two tools
+LICENSE                              Apache License 2.0
 ```
 
 ## Support
 
-Open an issue in this repository.
+Open an issue in this repository for bugs and questions about the plugin. For
+security problems, follow [SECURITY.md](SECURITY.md) instead of opening a
+public issue. For help with a booking, use Trip.com customer support.
 
 ## License
 
