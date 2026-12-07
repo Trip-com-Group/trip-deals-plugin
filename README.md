@@ -20,16 +20,21 @@ or account is needed.
 
 ### OpenClaw
 
+Published on ClawHub as
+[`@trip-com-group/trip-deals`](https://clawhub.ai/plugins/@trip-com-group/trip-deals).
+
 ```bash
-git clone https://github.com/Trip-com-Group/trip-deals-plugin.git
+openclaw plugins install @trip-com-group/trip-deals --accept-capabilities
 ```
 
 ```bash
-openclaw plugins install ./trip-deals-plugin --force --accept-capabilities
+openclaw plugins enable trip-deals
 ```
 
-`--force` confirms a source outside ClawHub. `--accept-capabilities` accepts the
-two things the plugin declares: one MCP server and one skill.
+`--accept-capabilities` accepts the two things the plugin declares: one MCP
+server and one skill. Run the second command even if the first reports success:
+the plugin can be installed in a disabled state, and a disabled plugin gives the
+agent no Trip.com tools.
 
 ### Hermes Agent
 
