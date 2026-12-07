@@ -24,11 +24,11 @@ openclaw plugins install clawhub:<package-name>
 Hermes Agent (plugins are disabled until you enable them):
 
 ```bash
-hermes plugins install trip-com
+hermes plugins install trip-deals
 ```
 
 ```bash
-hermes plugins enable trip-com
+hermes plugins enable trip-deals
 ```
 
 No API key or account is needed.

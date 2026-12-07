@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "trip-com",
+  "name": "trip-deals",
   "version": "0.1.0",
   "description": "Search Trip.com hotels and flights from your agent. Read-only: results link to Trip.com, where the user books.",
   "author": {
