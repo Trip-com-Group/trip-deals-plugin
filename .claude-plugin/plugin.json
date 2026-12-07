@@ -1,6 +1,6 @@
 {
   "name": "trip-deals",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Search Trip.com hotels and flights from your agent. Read-only: results link to Trip.com, where the user books.",
   "author": {
     "name": "Trip.com Group",
