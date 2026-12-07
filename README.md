@@ -1,4 +1,4 @@
-# Trip.com plugin for AI agents
+# Search Trip.com hotels and flights from your agent
 
 Search Trip.com hotels and flights from your agent. The plugin is an
 [Agent Plugins v1](https://agent-plugins.org/specification) package: it connects
@@ -75,6 +75,7 @@ mcp.json                             MCP server declaration for plugin.json
 .claude-plugin/plugin.json           the same manifest in the bundle layout ClawHub publishes
 .mcp.json                            MCP server declaration for that layout
 skills/trip-travel-search/SKILL.md   calling conventions for the two tools
+assets/icon.png                      Trip.com icon shown on the ClawHub listing
 LICENSE                              Apache License 2.0
 ```
 
