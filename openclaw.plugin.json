@@ -1,0 +1,5 @@
+{
+  "id": "trip-deals",
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} },
+  "categories": ["integrations"]
+}

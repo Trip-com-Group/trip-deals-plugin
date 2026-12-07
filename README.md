@@ -1,4 +1,4 @@
-# Search Trip.com hotels and flights from your agent
+# Trip.com travel search: hotels and flights for your agent
 
 Search Trip.com hotels and flights from your agent. The plugin is an
 [Agent Plugins v1](https://agent-plugins.org/specification) package: it connects
@@ -76,6 +76,7 @@ mcp.json                             MCP server declaration for plugin.json
 .mcp.json                            MCP server declaration for that layout
 skills/trip-travel-search/SKILL.md   calling conventions for the two tools
 assets/icon.png                      Trip.com icon shown on the ClawHub listing
+openclaw.plugin.json                 ClawHub category declaration (no code, no config)
 LICENSE                              Apache License 2.0
 ```
 
