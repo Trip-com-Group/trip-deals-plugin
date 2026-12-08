@@ -1,0 +1,10 @@
+{
+  "name": "trip-deals",
+  "version": "0.1.4",
+  "description": "Search Trip.com hotels and flights from your agent. Read-only: results link to Trip.com, where the user books.",
+  "mcpServers": {
+    "trip": {
+      "httpUrl": "https://ext-agent-api.trip.com/mcp"
+    }
+  }
+}

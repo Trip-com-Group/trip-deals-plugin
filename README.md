@@ -15,8 +15,8 @@ follows a link.
 
 ## Install
 
-Requires OpenClaw 2026.12 or later, or Hermes Agent 0.23 or later. No API key
-or account is needed.
+Requires OpenClaw 2026.12 or later, Hermes Agent 0.23 or later, or Gemini CLI.
+No API key or account is needed.
 
 ### OpenClaw
 
@@ -48,6 +48,15 @@ hermes plugins enable trip-deals
 
 Hermes installs plugins disabled, so the second command is required. When asked
 whether the plugin may replace built-in tools, answer no: it does not need to.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin
+```
+
+Tested with Gemini CLI 0.56. The extension adds the `trip` MCP server and the
+`trip-travel-search` skill.
 
 ## Try it
 
