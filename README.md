@@ -1,27 +1,49 @@
-# Trip.com travel search: hotels and flights for your agent
+<div align="center">
 
-Search Trip.com hotels and flights from your agent. The plugin is an
-[Agent Plugins v1](https://agent-plugins.org/specification) package: it connects
-the agent to Trip.com's hosted MCP server and ships a skill that teaches the
-agent how to call it. It contains no code.
+<img src="assets/icon.png" alt="Trip.com" width="96" height="96" />
 
-| Tool | What it does |
-| --- | --- |
-| `search_hotels` | Hotels for a destination and dates, with star rating, review score, reference price and a Trip.com link. |
-| `search_flights` | Cached one-way or round-trip fares for a route, with airline, times, stops and a Trip.com booking link. |
+# trip-deals
 
-Both tools only search. Booking and payment happen on Trip.com after the user
-follows a link.
+**Search Trip.com hotels and flights from whatever AI agent you use.**<br />
+One command to install. No API key, no account, no local server.
+
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.4-informational.svg)](plugin.json)
+[![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-v1-6f42c1.svg)](https://agent-plugins.org/specification)
+[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-black.svg)](https://modelcontextprotocol.io)
+<br />
+[![ClawHub](https://img.shields.io/badge/ClawHub-%40trip--com--group%2Ftrip--deals-ff6a00.svg)](https://clawhub.ai/plugins/@trip-com-group/trip-deals)
+[![Hermes catalog](https://img.shields.io/badge/Hermes-plugin%20catalog-2ea44f.svg)](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/trip-deals.yaml)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Trip--com--Group%2Ftrip--deals-0a66c2.svg)](https://registry.modelcontextprotocol.io/?q=trip-deals)
+
+[Install](#install) ·
+[Try it](#try-it) ·
+[Tools](#tools) ·
+[How it works](#architecture) ·
+[Privacy](#privacy-and-data-flow) ·
+[Security](SECURITY.md)
+
+</div>
+
+---
 
 ## Install
 
-Requires OpenClaw 2026.12 or later, Hermes Agent 0.23 or later, or Gemini CLI.
-No API key or account is needed.
+Pick your agent and run the line next to it. That's the whole setup.
 
-### OpenClaw
+| Your agent | Install |
+| --- | --- |
+| **OpenClaw** | `openclaw plugins install @trip-com-group/trip-deals --accept-capabilities && openclaw plugins enable trip-deals` |
+| **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
+| **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
+| **Any other MCP client** | Add the server URL `https://ext-agent-api.trip.com/mcp` ([details](#any-other-mcp-client)) |
 
-Published on ClawHub as
-[`@trip-com-group/trip-deals`](https://clawhub.ai/plugins/@trip-com-group/trip-deals).
+Then ask your agent something like *"Find a 4-star hotel in Tokyo for 10 to 12
+January, two adults."* Results come back with Trip.com links; you book on
+Trip.com.
+
+<details>
+<summary><b>OpenClaw</b> (2026.12 or later), from ClawHub</summary>
 
 ```bash
 openclaw plugins install @trip-com-group/trip-deals --accept-capabilities
@@ -31,76 +53,241 @@ openclaw plugins install @trip-com-group/trip-deals --accept-capabilities
 openclaw plugins enable trip-deals
 ```
 
-`--accept-capabilities` accepts the two things the plugin declares: one MCP
-server and one skill. Run the second command even if the first reports success:
-the plugin can be installed in a disabled state, and a disabled plugin gives the
-agent no Trip.com tools.
+`--accept-capabilities` accepts the plugin's two declared capabilities: one MCP
+server and one skill. Run `enable` even if `install` reports success; a plugin
+can be installed disabled, and a disabled plugin exposes no tools.
 
-### Hermes Agent
+</details>
+
+<details>
+<summary><b>Hermes Agent</b> (0.23 or later), from the Hermes plugin catalog</summary>
 
 ```bash
-hermes plugins install Trip-com-Group/trip-deals-plugin
+hermes plugins install trip-deals
 ```
 
 ```bash
 hermes plugins enable trip-deals
 ```
 
-Hermes installs plugins disabled, so the second command is required. When asked
-whether the plugin may replace built-in tools, answer no: it does not need to.
+The catalog entry pins a reviewed commit. Hermes installs plugins disabled, so
+`enable` is required. If asked whether the plugin may replace built-in tools,
+answer no; it does not need to. To install straight from this repository
+instead, use `hermes plugins install Trip-com-Group/trip-deals-plugin`.
 
-### Gemini CLI
+</details>
+
+<details>
+<summary><b>Gemini CLI</b> (tested with 0.56), as an extension</summary>
 
 ```bash
 gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin
 ```
 
-Tested with Gemini CLI 0.56. The extension adds the `trip` MCP server and the
-`trip-travel-search` skill.
+The extension adds the `trip` MCP server and the `trip-travel-search` skill.
+
+</details>
+
+### Any other MCP client
+
+`trip-deals` is a standard remote MCP server, so any client that supports MCP
+over Streamable HTTP can use it. There is nothing to download or run.
+
+- **Server URL:** `https://ext-agent-api.trip.com/mcp`
+- **Registry name:** `io.github.Trip-com-Group/trip-deals` in the
+  [official MCP Registry](https://registry.modelcontextprotocol.io/?q=trip-deals),
+  for clients that install from the registry.
+
+Most clients take a JSON entry like this; check your client's docs for the
+file location and the exact key names:
+
+```json
+{
+  "mcpServers": {
+    "trip": {
+      "type": "http",
+      "url": "https://ext-agent-api.trip.com/mcp"
+    }
+  }
+}
+```
+
+Without the plugin, the agent gets the tools but not the
+[skill](skills/trip-travel-search/SKILL.md) that explains how to call them. If
+your client supports skills or custom instructions, add `SKILL.md` for the best
+results.
 
 ## Try it
 
-- "Find a 4-star hotel in Tokyo for 10 to 12 January, two adults."
-- "Cheapest one-way flights from Singapore to Tokyo next week."
+> Find a 4-star hotel in Tokyo for 10 to 12 January, two adults.
 
-## What the plugin connects to
+> Cheapest one-way flights from Singapore to Tokyo next week.
 
-All requests go to `https://ext-agent-api.trip.com/mcp` (Streamable HTTP),
-operated by Trip.com. The agent sends the search criteria: destination or route,
-dates, traveller counts, currency and country. The plugin sends no credentials
-and asks for no personal details.
+## Why trip-deals
 
-Links in the results carry Trip.com affiliate tracking parameters that identify
-this plugin as the traffic source.
+- **Works where you already are.** One package, published to ClawHub, the
+  Hermes plugin catalog, the official MCP Registry and as a Gemini CLI
+  extension, plus a plain MCP endpoint for everything else.
+- **Zero setup.** No API key, no account, no local process. The agent talks to
+  a managed endpoint operated by Trip.com.
+- **Read-only by design.** Both tools search. Booking and payment happen on
+  Trip.com, after the user follows a result link.
+- **Skill-guided calls.** [`SKILL.md`](skills/trip-travel-search/SKILL.md)
+  encodes field rules, date formats and retry behaviour, so the model fills the
+  technical fields itself and only asks the user for trip details.
+- **No code in this repo.** It is a declarative
+  [Agent Plugins v1](https://agent-plugins.org/specification) package: manifests,
+  one skill and an icon.
 
-The endpoint is shared by all users and rate limited. A rate-limit error means
-the shared quota is busy; retry after a few seconds.
+## Tools
 
-## Contents
+| Tool | Returns | Data |
+| --- | --- | --- |
+| `search_hotels` | Up to 20 hotels per page with star rating, review score, location, nightly and total price, Trip.com link | Live search; prices are reference prices |
+| `search_flights` | Up to 20 one-way or round-trip fares with airline, times, stops, Trip.com booking link | Cached fares |
 
+<details>
+<summary><b><code>search_hotels</code></b>: request shape</summary>
+
+Required: `head`, `destination`, `stay`.
+
+| Field | Notes |
+| --- | --- |
+| `head` | `currency` (ISO 4217), `deviceType` (`Desktop` \| `Mobile`), `userCountryCode`, `pos`, `locale` (`en-US` \| `zh-HK`) |
+| `destination` | `cityName`, optional `countryName`; `latitude` / `longitude` strongly recommended |
+| `stay` | `checkIn` / `checkOut` as `yyyyMMdd`, `roomCount: 1`, `adults` 1–8, `children` up to 3 |
+| `filters` | Price range, star levels, rating threshold, hotel types, facilities, meals, booking policies, and more |
+| `sort`, `page` | `sort.by` + `sort.order`; `page.index`, `page.size` ≤ 20 |
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "USD", "deviceType": "Desktop", "userCountryCode": "US", "pos": "US"},
+  "destination": {"cityName": "Tokyo", "countryName": "Japan", "latitude": 35.6812, "longitude": 139.7671},
+  "stay": {"checkIn": "20270110", "checkOut": "20270112", "roomCount": 1, "adults": 2}
+}
 ```
-plugin.json                          package manifest (Agent Plugins v1), read by Hermes
-mcp.json                             MCP server declaration for plugin.json
-.claude-plugin/plugin.json           the same manifest in the bundle layout ClawHub publishes
-.mcp.json                            MCP server declaration for that layout
-skills/trip-travel-search/SKILL.md   calling conventions for the two tools
-assets/icon.png                      Trip.com icon shown on the ClawHub listing
-openclaw.plugin.json                 ClawHub category declaration (no code, no config)
-LICENSE                              Apache License 2.0
+
+</details>
+
+<details>
+<summary><b><code>search_flights</code></b>: request shape</summary>
+
+Required: `head`, `route`, `dates`, `tripType`, `cabin`, `passengers`, `limit`.
+
+| Field | Notes |
+| --- | --- |
+| `head` | `locale`, `language`, `currency` |
+| `route` | IATA city codes by default; set `departureType` / `arrivalType` to `AIRPORT` for airport codes |
+| `dates` | `yyyy-MM-dd`; departure window of up to seven days; `returnStart` / `returnEnd` for round trips |
+| `tripType` | `OW` \| `RT` |
+| `cabin` | `Y` economy, `W` premium economy, `C` business, `F` first |
+| `passengers` | `adults` 1–9, `children`, `infants`; all three required |
+| `limit` | 1–20 |
+| `filters` | `nonstopOnly`, `airlineCode`, per-journey departure and arrival time windows |
+
+```json
+{
+  "head": {"locale": "en-US", "language": "en", "currency": "USD"},
+  "route": {"departureCity": "SIN", "arrivalCity": "TYO"},
+  "dates": {"departureStart": "2027-01-10", "departureEnd": "2027-01-12"},
+  "tripType": "OW",
+  "cabin": "Y",
+  "passengers": {"adults": 1, "children": 0, "infants": 0},
+  "limit": 5
+}
 ```
 
-The two manifests and the two MCP files describe the same plugin. Keep name,
-version, description and the server URL identical in both when changing them.
+</details>
+
+The authoritative schemas are the ones the server returns from `tools/list`.
+The calling conventions the model follows are in
+[`skills/trip-travel-search/SKILL.md`](skills/trip-travel-search/SKILL.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    user([User]) -->|natural language| host
+
+    subgraph host [Agent host: OpenClaw · Hermes · Gemini CLI · MCP client]
+        model[Model]
+        skill[[trip-travel-search skill]]
+        skill -.->|calling conventions| model
+    end
+
+    model -->|tools/call over MCP Streamable HTTP| mcp[(ext-agent-api.trip.com/mcp)]
+    mcp --> hotels[search_hotels]
+    mcp --> flights[search_flights]
+    hotels & flights -->|results + Trip.com links| model
+    model -->|options with links| user
+    user -.->|books on| trip[Trip.com]
+```
+
+The plugin only declares wiring. The host reads the manifest, connects to the
+MCP server named `trip`, loads the skill into the model's context, and routes
+tool calls. All search logic runs server-side.
+
+## Privacy and data flow
+
+| | |
+| --- | --- |
+| **Endpoint** | `https://ext-agent-api.trip.com/mcp`, operated by Trip.com |
+| **Sent** | Search criteria only: destination or route, dates, traveller counts, currency, country, locale |
+| **Not sent** | Credentials, names, emails, phone numbers or other personal data. The skill instructs the model not to send them. |
+| **Attribution** | Result links carry Trip.com affiliate parameters identifying this plugin as the traffic source |
+| **Rate limits** | The endpoint is shared and rate limited. On a rate-limit error, retry after a few seconds and avoid fanning out parallel searches. |
+
+## Repository layout
+
+```text
+.
+├── plugin.json                         Agent Plugins v1 manifest (read by Hermes)
+├── mcp.json                            MCP server declaration for plugin.json
+├── .claude-plugin/plugin.json          Same manifest, bundle layout published to ClawHub
+├── .mcp.json                           MCP server declaration for the bundle layout
+├── openclaw.plugin.json                ClawHub category declaration (no code, no config)
+├── gemini-extension.json               Gemini CLI extension manifest
+├── server.json                         Official MCP Registry entry
+├── skills/trip-travel-search/SKILL.md  Calling conventions for both tools
+├── assets/icon.png                     512×512 listing icon
+└── .github/workflows/
+    └── publish-mcp-registry.yml        Publishes server.json via GitHub OIDC
+```
+
+## Releasing
+
+Every manifest describes the same plugin. Keep `name`, `version`, `description`
+and the server URL identical across all of them.
+
+1. Bump `version` in `plugin.json`, `.claude-plugin/plugin.json`,
+   `gemini-extension.json` and `server.json`.
+2. Commit and push to `main`.
+3. **ClawHub**: publish the new version of `@trip-com-group/trip-deals`.
+4. **Hermes catalog**: open a PR against `NousResearch/hermes-agent` that moves
+   `sha` in `plugin-catalog/trip-deals.yaml` to the new commit.
+5. **MCP Registry**: run the
+   [`Publish to MCP Registry`](.github/workflows/publish-mcp-registry.yml)
+   workflow from the Actions tab. It authenticates the `io.github.Trip-com-Group`
+   namespace with GitHub OIDC and verifies the `mcp-publisher` binary with
+   Sigstore before publishing; no secrets are stored.
+6. **Gemini CLI**: nothing to do; the extension installs from `main`.
+
+> [!IMPORTANT]
+> The Hermes catalog lists this plugin with `full` trust because both tools are
+> read-only. Any future tool that writes data or takes payment must ship as a
+> new pinned version with the server marked `untrusted`.
 
 ## Support
 
-Open an issue in this repository for bugs and questions about the plugin. For
-security problems, follow [SECURITY.md](SECURITY.md) instead of opening a
-public issue. For help with a booking, use Trip.com customer support.
+- **Bugs and questions about the plugin**: open an
+  [issue](https://github.com/Trip-com-Group/trip-deals-plugin/issues).
+- **Security problems**: report privately as described in
+  [SECURITY.md](SECURITY.md). Do not open a public issue.
+- **Help with a booking**: contact Trip.com customer support.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE).
 
-The license covers the files in this repository. It does not grant rights to
-the Trip.com name or logo, or to the hosted service the plugin connects to.
+The license covers the files in this repository. It grants no rights to the
+Trip.com name or logo, or to the hosted service the plugin connects to.
