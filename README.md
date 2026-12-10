@@ -36,6 +36,7 @@ Pick your agent and run the line next to it. That's the whole setup.
 | **OpenClaw** | `openclaw plugins install @trip-com-group/trip-deals --accept-capabilities && openclaw plugins enable trip-deals` |
 | **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
 | **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
+| **Muse** | Paste one sentence into a Muse chat ([copy it here](#muse)) |
 | **Any other MCP client** | Add the server URL `https://ext-agent-api.trip.com/mcp` ([details](#any-other-mcp-client)) |
 
 Then ask your agent something like *"Find a 4-star hotel in Tokyo for 10 to 12
@@ -87,6 +88,21 @@ gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin
 The extension adds the `trip` MCP server and the `trip-travel-search` skill.
 
 </details>
+
+### Muse
+
+No settings to open. Paste this into a Muse chat, filling in your own trip:
+
+```text
+Create a custom connector for Trip.com using the MCP server at https://ext-agent-api.trip.com/mcp (no authentication needed). Then use it to search hotels in Tokyo from January 10 to January 12 for 2 adults.
+```
+
+Muse builds the connector for you. After that, just ask, for example
+*"Any direct flights from SFO to Tokyo in mid-January?"*
+
+- Muse builds the connector itself, so its first request is occasionally
+  malformed. Asking it to try again usually fixes it.
+- Muse is currently available in the US and Canada only.
 
 ### Any other MCP client
 
