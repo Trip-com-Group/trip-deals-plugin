@@ -22,9 +22,11 @@ One command to install. No API key, no account, no local server.
 <a href="#install"><img src="https://github.com/NousResearch.png?size=64" alt="Hermes Agent" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#install"><img src="https://cdn.simpleicons.org/googlegemini" alt="Gemini CLI" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#muse"><img src="https://cdn.simpleicons.org/meta" alt="Muse" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
+<a href="#claude"><img src="https://cdn.simpleicons.org/claude" alt="Claude" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
+<a href="#grok"><img src="https://github.com/xai-org.png?size=64" alt="Grok" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#any-other-mcp-client"><img src="https://cdn.simpleicons.org/modelcontextprotocol/000000/ffffff" alt="Any MCP client" height="40" align="center" /></a>
 
-<sub>OpenClaw · Hermes Agent · Gemini CLI · Muse · any MCP client</sub>
+<sub>OpenClaw · Hermes Agent · Gemini CLI · Muse · Claude · Grok · any MCP client</sub>
 
 [Install](#install) ·
 [Try it](#try-it) ·
@@ -47,6 +49,8 @@ Pick your agent and run the line next to it. That's the whole setup.
 | <img src="https://github.com/NousResearch.png?size=64" alt="" height="20" align="center" /> **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
 | <img src="https://cdn.simpleicons.org/googlegemini" alt="" height="20" align="center" /> **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
 | <img src="https://cdn.simpleicons.org/meta" alt="" height="20" align="center" /> **Muse** | Paste one sentence into a Muse chat ([copy it here](#muse)) |
+| <img src="https://cdn.simpleicons.org/claude" alt="" height="20" align="center" /> **Claude** | Add a custom connector with the server URL ([steps](#claude)) |
+| <img src="https://github.com/xai-org.png?size=64" alt="" height="20" align="center" /> **Grok** | Add a custom connector with the server URL ([steps](#grok)) |
 | <img src="https://cdn.simpleicons.org/modelcontextprotocol/000000/ffffff" alt="" height="20" align="center" /> **Any other MCP client** | Add the server URL `https://ext-agent-api.trip.com/mcp` ([details](#any-other-mcp-client)) |
 
 Then ask your agent something like *"Find a 4-star hotel in Tokyo for 10 to 12
@@ -113,6 +117,41 @@ Muse builds the connector for you. After that, just ask, for example
 - Muse builds the connector itself, so its first request is occasionally
   malformed. Asking it to try again usually fixes it.
 - Muse is currently available in the US and Canada only.
+
+### Claude
+
+In Claude (web, desktop or mobile), add `trip-deals` as a custom connector:
+
+1. Open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it `Trip.com` and enter the URL `https://ext-agent-api.trip.com/mcp`.
+   Leave the OAuth and header fields empty; no authentication is needed.
+3. Click **Add**, then enable the connector in a chat from the tools menu.
+
+- On Team and Enterprise plans, an organization Owner adds the connector under
+  **Organization settings → Connectors**; members then enable it for themselves.
+- Free accounts can add one custom connector.
+- For the best results, also upload
+  [`SKILL.md`](skills/trip-travel-search/SKILL.md) as a custom skill.
+
+In **Claude Code**, add the server from the terminal instead:
+
+```bash
+claude mcp add --transport http trip https://ext-agent-api.trip.com/mcp
+```
+
+### Grok
+
+In Grok Bot, add `trip-deals` as a custom connector:
+
+1. Open **Connect apps** and scroll to the bottom of the list.
+2. Click **Add a custom connector**.
+3. Enter the URL `https://ext-agent-api.trip.com/mcp`. No authentication is needed.
+4. Save. Trip.com then shows as **Connected** at the top of the list, and Grok
+   uses `search_hotels` and `search_flights` in chat.
+
+On [grok.com](https://grok.com/connectors), the same URL goes under
+**Connectors → New Connector → Custom**. On Grok Business and Enterprise, an
+admin may need to add the connector in the xAI console first.
 
 ### Any other MCP client
 
@@ -235,7 +274,7 @@ The calling conventions the model follows are in
 flowchart LR
     user([User]) -->|natural language| host
 
-    subgraph host [Agent host: OpenClaw · Hermes · Gemini CLI · MCP client]
+    subgraph host [Agent host: OpenClaw · Hermes · Gemini CLI · Claude · Grok · MCP client]
         model[Model]
         skill[[trip-travel-search skill]]
         skill -.->|calling conventions| model
