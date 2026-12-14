@@ -21,12 +21,13 @@ One command to install. No API key, no account, no local server.
 <a href="#install"><img src="https://github.com/openclaw.png?size=64" alt="OpenClaw" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#install"><img src="https://github.com/NousResearch.png?size=64" alt="Hermes Agent" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#install"><img src="https://cdn.simpleicons.org/googlegemini" alt="Gemini CLI" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
+<a href="#install"><img src="https://cdn.simpleicons.org/google" alt="Antigravity" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#muse"><img src="https://cdn.simpleicons.org/meta" alt="Muse" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#claude"><img src="https://cdn.simpleicons.org/claude" alt="Claude" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#grok"><img src="https://github.com/xai-org.png?size=64" alt="Grok" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#any-other-mcp-client"><img src="https://cdn.simpleicons.org/modelcontextprotocol/000000/ffffff" alt="Any MCP client" height="40" align="center" /></a>
 
-<sub>OpenClaw · Hermes Agent · Gemini CLI · Muse · Claude · Grok · any MCP client</sub>
+<sub>OpenClaw · Hermes Agent · Gemini CLI · Antigravity · Muse · Claude · Grok · any MCP client</sub>
 
 [Install](#install) ·
 [Try it](#try-it) ·
@@ -48,6 +49,7 @@ Pick your agent and run the line next to it. That's the whole setup.
 | <img src="https://github.com/openclaw.png?size=64" alt="" height="20" align="center" /> **OpenClaw** | `openclaw plugins install @trip-com-group/trip-deals --accept-capabilities && openclaw plugins enable trip-deals` |
 | <img src="https://github.com/NousResearch.png?size=64" alt="" height="20" align="center" /> **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
 | <img src="https://cdn.simpleicons.org/googlegemini" alt="" height="20" align="center" /> **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
+| <img src="https://cdn.simpleicons.org/google" alt="" height="20" align="center" /> **Antigravity** | `agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin` |
 | <img src="https://cdn.simpleicons.org/meta" alt="" height="20" align="center" /> **Muse** | Paste one sentence into a Muse chat ([copy it here](#muse)) |
 | <img src="https://cdn.simpleicons.org/claude" alt="" height="20" align="center" /> **Claude** | Add a custom connector with the server URL ([steps](#claude)) |
 | <img src="https://github.com/xai-org.png?size=64" alt="" height="20" align="center" /> **Grok** | Add a custom connector with the server URL ([steps](#grok)) |
@@ -100,6 +102,17 @@ gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin
 ```
 
 The extension adds the `trip` MCP server and the `trip-travel-search` skill.
+
+</details>
+
+<details>
+<summary><b>Antigravity</b>, as a plugin</summary>
+
+```bash
+agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin
+```
+
+The plugin adds the `trip` MCP server and the `trip-travel-search` skill.
 
 </details>
 
