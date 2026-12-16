@@ -85,22 +85,26 @@ Required: `head`, `departureLocation`, `arrivalLocation`, `departureDate`.
 
 | Field | Rule |
 | --- | --- |
-| `head.locale` | BCP 47, e.g. `en-US` or `zh-HK`. |
+| `head.locale` | `language-REGION`, e.g. `en-US` or `zh-HK`. Do not send tags like `zh-Hant-HK`. |
 | `head.currency` | Three-letter code, e.g. `GBP` or `CNY`. |
 | `departureLocation`, `arrivalLocation` | Prefer `name` (station or city, e.g. `London`, `Shanghai Hongqiao`). Use `code` only when taken from a previous result. |
 | `departureDate` | `yyyy-MM-dd`. |
 | `tripType` | `single` (default) or `return`. |
 | `returnDate` | `yyyy-MM-dd`. Required for, and only allowed with, `tripType` `return`. |
 | `passengers` | Optional; defaults to one adult. Each item may set `type` (`1` child, `2` adult, `3` senior, `4` baby, `5` youth) and optional `age`. |
+| `preference` | Optional. `directOnly`, `sortBy` (`CHEAPEST` / `EARLIEST` / `FASTEST` / `LATEST`), departure/arrival time windows as `HH:mm`, `minPrice` / `maxPrice`. |
 | `limit` | 1 to 20; default `5`. |
 
 A return trip takes **two calls**:
 
 1. `tripType` `return` with `returnDate` lists outbound trains.
-2. After the user picks one, call again with `leg` `inbound` and
-   `selectedOutbound` copied from that offer: `departureDateTime`,
-   `arrivalDateTime`, and `trainNumbers` (split the text `trains:` list on
-   ` / `).
+2. After the user picks one, **repeat the first call unchanged** (same
+   locations, dates, `tripType` `return`, `returnDate`) and add `leg`
+   `inbound` plus `selectedOutbound` from that offer: `departureDateTime`,
+   `arrivalDateTime`, and `trainNumbers`. Copy those three fields verbatim
+   from the offer (structured `trainNumbers` is already an array; do not
+   reformat datetimes to ISO `T` form). If you only have the text line, take
+   the `trains:` values split on ` / `.
 
 Example (one-way):
 
@@ -110,6 +114,26 @@ Example (one-way):
   "departureLocation": {"name": "London"},
   "arrivalLocation": {"name": "Manchester"},
   "departureDate": "2027-01-10",
+  "limit": 5
+}
+```
+
+Example (return, step 2 — inbound):
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "GBP"},
+  "departureLocation": {"name": "London"},
+  "arrivalLocation": {"name": "Manchester"},
+  "departureDate": "2027-01-10",
+  "tripType": "return",
+  "returnDate": "2027-01-12",
+  "leg": "inbound",
+  "selectedOutbound": {
+    "departureDateTime": "2027-01-10 08:11:00",
+    "arrivalDateTime": "2027-01-10 10:24:00",
+    "trainNumbers": ["LM100100", "AW120200"]
+  },
   "limit": 5
 }
 ```

@@ -287,17 +287,20 @@ Required: `head`, `departureLocation`, `arrivalLocation`, `departureDate`.
 
 | Field | Notes |
 | --- | --- |
-| `head` | `locale` (BCP 47), `currency` (ISO 4217) |
+| `head` | `locale` as `language-REGION` (e.g. `en-US`, `zh-HK`; not `zh-Hant-HK`), `currency` (ISO 4217) |
 | `departureLocation`, `arrivalLocation` | Prefer `name` (station or city); `code` only from a previous result |
 | `departureDate` | `yyyy-MM-dd` |
 | `tripType` | `single` (default) \| `return` |
 | `returnDate` | `yyyy-MM-dd`; required for return trips |
 | `passengers` | Optional; defaults to one adult (`type`: 1 child, 2 adult, 3 senior, 4 baby, 5 youth) |
+| `preference` | Optional: `directOnly`, `sortBy` (`CHEAPEST` / `EARLIEST` / `FASTEST` / `LATEST`), time windows, price bounds |
 | `limit` | 1–20; default 5 |
 
 Return trips take two calls: first `tripType` `return` with `returnDate` for
-outbound; then `leg` `inbound` with `selectedOutbound` copied from the chosen
-train (`departureDateTime`, `arrivalDateTime`, `trainNumbers`).
+outbound; then **repeat that call unchanged** and add `leg` `inbound` plus
+`selectedOutbound` (`departureDateTime`, `arrivalDateTime`, `trainNumbers`
+copied verbatim from the chosen offer). Dropping `tripType` / `returnDate` on
+the second call fails validation.
 
 ```json
 {
@@ -359,6 +362,7 @@ tool calls. All search logic runs server-side.
 ├── .claude-plugin/plugin.json          Same manifest, bundle layout published to ClawHub
 ├── .mcp.json                           MCP server declaration for the bundle layout
 ├── openclaw.plugin.json                ClawHub category declaration (no code, no config)
+├── .antigravity-plugin/plugin.json     Antigravity plugin manifest
 ├── gemini-extension.json               Gemini CLI extension manifest
 ├── server.json                         Official MCP Registry entry
 ├── skills/trip-travel-search/SKILL.md  Calling conventions for the three tools
@@ -373,7 +377,8 @@ Every manifest describes the same plugin. Keep `name`, `version`, `description`
 and the server URL identical across all of them.
 
 1. Bump `version` in `plugin.json`, `.claude-plugin/plugin.json`,
-   `gemini-extension.json` and `server.json`.
+   `.antigravity-plugin/plugin.json`, `gemini-extension.json` and
+   `server.json`.
 2. Commit and push to `main`.
 3. **ClawHub**: publish the new version of `@trip-com-group/trip-deals`.
 4. **Hermes catalog**: open a PR against `NousResearch/hermes-agent` that moves
@@ -383,7 +388,7 @@ and the server URL identical across all of them.
    workflow from the Actions tab. It authenticates the `io.github.Trip-com-Group`
    namespace with GitHub OIDC and verifies the `mcp-publisher` binary with
    Sigstore before publishing; no secrets are stored.
-6. **Gemini CLI**: nothing to do; the extension installs from `main`.
+6. **Gemini CLI** / **Antigravity**: nothing to do; both install from `main`.
 
 > [!IMPORTANT]
 > The Hermes catalog lists this plugin with `full` trust because all three tools
