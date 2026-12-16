@@ -1,17 +1,18 @@
 ---
 name: trip-travel-search
-description: Search Trip.com for hotels and flights with the trip MCP server's search_hotels and search_flights tools. Use when the user wants to find or compare hotels for given dates, or flight fares for a route. Search only; booking happens on Trip.com.
+description: Search Trip.com for hotels, flights, and trains with the trip MCP server's search_hotels, search_flights, and search_trains tools. Use when the user wants to find or compare hotels for given dates, flight fares for a route, or train tickets between stations or cities. Search only; booking happens on Trip.com.
 ---
 
 # Trip.com travel search
 
-The `trip` MCP server offers two read-only tools. Neither books anything: every
-result carries a Trip.com link, and the user completes the booking there.
+The `trip` MCP server offers three read-only tools. None of them books anything:
+every result carries a Trip.com link, and the user completes the booking there.
 
 ## When to use
 
 - The user wants hotels in a place for specific dates: `search_hotels`.
 - The user wants flight fares for a route and dates: `search_flights`.
+- The user wants train tickets between stations or cities: `search_trains`.
 
 Ask the user only for missing trip details (place, dates, number of travellers).
 Fill the technical fields below yourself.
@@ -78,19 +79,57 @@ Example:
 }
 ```
 
+## search_trains
+
+Required: `head`, `departureLocation`, `arrivalLocation`, `departureDate`.
+
+| Field | Rule |
+| --- | --- |
+| `head.locale` | BCP 47, e.g. `en-US` or `zh-HK`. |
+| `head.currency` | Three-letter code, e.g. `GBP` or `CNY`. |
+| `departureLocation`, `arrivalLocation` | Prefer `name` (station or city, e.g. `London`, `Shanghai Hongqiao`). Use `code` only when taken from a previous result. |
+| `departureDate` | `yyyy-MM-dd`. |
+| `tripType` | `single` (default) or `return`. |
+| `returnDate` | `yyyy-MM-dd`. Required for, and only allowed with, `tripType` `return`. |
+| `passengers` | Optional; defaults to one adult. Each item may set `type` (`1` child, `2` adult, `3` senior, `4` baby, `5` youth) and optional `age`. |
+| `limit` | 1 to 20; default `5`. |
+
+A return trip takes **two calls**:
+
+1. `tripType` `return` with `returnDate` lists outbound trains.
+2. After the user picks one, call again with `leg` `inbound` and
+   `selectedOutbound` copied from that offer: `departureDateTime`,
+   `arrivalDateTime`, and `trainNumbers` (split the text `trains:` list on
+   ` / `).
+
+Example (one-way):
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "GBP"},
+  "departureLocation": {"name": "London"},
+  "arrivalLocation": {"name": "Manchester"},
+  "departureDate": "2027-01-10",
+  "limit": 5
+}
+```
+
 ## Presenting results
 
-- Each tool returns a text list, one hotel or fare per line, with a Trip.com link.
-  Show the link for every option you mention, exactly as returned.
-- Hotel prices are reference prices. Flight fares are cached. Tell the user the
-  final price and availability are confirmed on the Trip.com page.
-- Note the date formats differ: hotels use `yyyyMMdd`, flights use `yyyy-MM-dd`.
+- Each tool returns a text list, one hotel, fare, or train per line, with a
+  Trip.com link. Show the link for every option you mention, exactly as returned.
+- Hotel prices are reference prices. Flight fares are cached. Train fares are
+  the lowest fare found. Tell the user the final price and availability are
+  confirmed on the Trip.com page.
+- Note the date formats differ: hotels use `yyyyMMdd`; flights and trains use
+  `yyyy-MM-dd`.
 
 ## Pitfalls
 
 - If a call returns an error naming a missing field, fix that field and retry
   once. The message says whether to ask the user.
 - The server is shared and rate limited. On a rate-limit error, wait a few
-  seconds before retrying, and do not fan out many searches at once.
+  seconds before retrying, and do not fan out many searches at once. Train
+  search is live and concurrency is tight; avoid parallel train searches.
 - Do not send the user's name, email, phone or other personal details; the
   tools do not need them.

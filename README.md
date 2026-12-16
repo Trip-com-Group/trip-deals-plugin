@@ -4,11 +4,11 @@
 
 # trip-deals
 
-**Search Trip.com hotels and flights from whatever AI agent you use.**<br />
+**Search Trip.com hotels, flights, and trains from whatever AI agent you use.**<br />
 One command to install. No API key, no account, no local server.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.4-informational.svg)](plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.5-informational.svg)](plugin.json)
 [![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-v1-6f42c1.svg)](https://agent-plugins.org/specification)
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-black.svg)](https://modelcontextprotocol.io)
 <br />
@@ -147,7 +147,7 @@ In Grok Bot, add `trip-deals` as a custom connector:
 2. Click **Add a custom connector**.
 3. Enter the URL `https://ext-agent-api.trip.com/mcp`. No authentication is needed.
 4. Save. Trip.com then shows as **Connected** at the top of the list, and Grok
-   uses `search_hotels` and `search_flights` in chat.
+   uses `search_hotels`, `search_flights`, and `search_trains` in chat.
 
 On [grok.com](https://grok.com/connectors), the same URL goes under
 **Connectors → New Connector → Custom**. On Grok Business and Enterprise, an
@@ -188,6 +188,8 @@ results.
 
 > Cheapest one-way flights from Singapore to Tokyo next week.
 
+> Trains from London to Manchester on 10 January.
+
 ## Why trip-deals
 
 - **Works where you already are.** One package, published to ClawHub, the
@@ -195,7 +197,7 @@ results.
   extension, plus a plain MCP endpoint for everything else.
 - **Zero setup.** No API key, no account, no local process. The agent talks to
   a managed endpoint operated by Trip.com.
-- **Read-only by design.** Both tools search. Booking and payment happen on
+- **Read-only by design.** All three tools search. Booking and payment happen on
   Trip.com, after the user follows a result link.
 - **Skill-guided calls.** [`SKILL.md`](skills/trip-travel-search/SKILL.md)
   encodes field rules, date formats and retry behaviour, so the model fills the
@@ -210,6 +212,7 @@ results.
 | --- | --- | --- |
 | `search_hotels` | Up to 20 hotels per page with star rating, review score, location, nightly and total price, Trip.com link | Live search; prices are reference prices |
 | `search_flights` | Up to 20 one-way or round-trip fares with airline, times, stops, Trip.com booking link | Cached fares |
+| `search_trains` | Up to 20 trains with times, duration, changes, lowest fare, Trip.com booking link | Live search; fares confirmed on Trip.com |
 
 <details>
 <summary><b><code>search_hotels</code></b>: request shape</summary>
@@ -264,6 +267,37 @@ Required: `head`, `route`, `dates`, `tripType`, `cabin`, `passengers`, `limit`.
 
 </details>
 
+<details>
+<summary><b><code>search_trains</code></b>: request shape</summary>
+
+Required: `head`, `departureLocation`, `arrivalLocation`, `departureDate`.
+
+| Field | Notes |
+| --- | --- |
+| `head` | `locale` (BCP 47), `currency` (ISO 4217) |
+| `departureLocation`, `arrivalLocation` | Prefer `name` (station or city); `code` only from a previous result |
+| `departureDate` | `yyyy-MM-dd` |
+| `tripType` | `single` (default) \| `return` |
+| `returnDate` | `yyyy-MM-dd`; required for return trips |
+| `passengers` | Optional; defaults to one adult (`type`: 1 child, 2 adult, 3 senior, 4 baby, 5 youth) |
+| `limit` | 1–20; default 5 |
+
+Return trips take two calls: first `tripType` `return` with `returnDate` for
+outbound; then `leg` `inbound` with `selectedOutbound` copied from the chosen
+train (`departureDateTime`, `arrivalDateTime`, `trainNumbers`).
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "GBP"},
+  "departureLocation": {"name": "London"},
+  "arrivalLocation": {"name": "Manchester"},
+  "departureDate": "2027-01-10",
+  "limit": 5
+}
+```
+
+</details>
+
 The authoritative schemas are the ones the server returns from `tools/list`.
 The calling conventions the model follows are in
 [`skills/trip-travel-search/SKILL.md`](skills/trip-travel-search/SKILL.md).
@@ -283,7 +317,8 @@ flowchart LR
     model -->|tools/call over MCP Streamable HTTP| mcp[(ext-agent-api.trip.com/mcp)]
     mcp --> hotels[search_hotels]
     mcp --> flights[search_flights]
-    hotels & flights -->|results + Trip.com links| model
+    mcp --> trains[search_trains]
+    hotels & flights & trains -->|results + Trip.com links| model
     model -->|options with links| user
     user -.->|books on| trip[Trip.com]
 ```
@@ -313,7 +348,7 @@ tool calls. All search logic runs server-side.
 ├── openclaw.plugin.json                ClawHub category declaration (no code, no config)
 ├── gemini-extension.json               Gemini CLI extension manifest
 ├── server.json                         Official MCP Registry entry
-├── skills/trip-travel-search/SKILL.md  Calling conventions for both tools
+├── skills/trip-travel-search/SKILL.md  Calling conventions for the three tools
 ├── assets/icon.png                     512×512 listing icon
 └── .github/workflows/
     └── publish-mcp-registry.yml        Publishes server.json via GitHub OIDC
@@ -338,8 +373,8 @@ and the server URL identical across all of them.
 6. **Gemini CLI**: nothing to do; the extension installs from `main`.
 
 > [!IMPORTANT]
-> The Hermes catalog lists this plugin with `full` trust because both tools are
-> read-only. Any future tool that writes data or takes payment must ship as a
+> The Hermes catalog lists this plugin with `full` trust because all three tools
+> are read-only. Any future tool that writes data or takes payment must ship as a
 > new pinned version with the server marked `untrusted`.
 
 ## Support
