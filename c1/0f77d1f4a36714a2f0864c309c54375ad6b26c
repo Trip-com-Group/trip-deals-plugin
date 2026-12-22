@@ -1,0 +1,32 @@
+.antigravity-plugin/plugin.json
+  s_729668211065c3::t_361a6a47a8e8df 5-6,12-13,22
+gemini-extension.json
+  s_729668211065c3::t_361a6a47a8e8df 3-4
+server.json
+  s_729668211065c3::t_0bcf991d32b341 5
+  s_729668211065c3::t_361a6a47a8e8df 6
+skills/trip-travel-search/SKILL.md
+  s_729668211065c3::t_361a6a47a8e8df 3,8,16,142-181,184,189-194,196,204-205
+plugin.json
+  s_729668211065c3::t_361a6a47a8e8df 4-5,12
+README.md
+  s_729668211065c3::t_361a6a47a8e8df 7,11,163-164,207-208,216,232,321-348,369-370,384,401,427
+.claude-plugin/plugin.json
+  s_729668211065c3::t_361a6a47a8e8df 3-4,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "c10f77d1f4a36714a2f0864c309c54375ad6b26c",
+  "prompts": {},
+  "sessions": {
+    "s_729668211065c3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b83c977f-2cc6-4236-ba0d-cb4d22e62df8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "yanhui.liu <yanhui.liu@trip.com>"
+    }
+  }
+}
