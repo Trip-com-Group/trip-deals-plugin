@@ -5,7 +5,7 @@ description: Search Trip.com for hotels, flights, trains, and car rentals with t
 
 # Trip.com travel search
 
-The `trip` MCP server offers four read-only tools. None of them books anything:
+The tools of the `trip` MCP server are read-only. None of them books anything:
 every result carries a Trip.com link, and the user completes the booking there.
 
 ## When to use
@@ -158,11 +158,14 @@ Optional `filters`, only for what the user asked for:
 | Filter | Rule |
 | --- | --- |
 | `vehicleGroups` | A list with exactly one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`. |
-| `brands`, `vehicleNames` | Lists of up to 10 names, e.g. `["Toyota"]`. |
+| `brands` | A list of up to 10 brand names, written in the language of `head.locale`: `["Toyota"]` with `en-US`, `["豐田"]` with `zh-HK`, `["トヨタ"]` with `ja-JP`. A name in another language is not applied. |
 | `seats` | Either `{"min": 5}` or `{"exact": 7}`, never both. |
 | `transmission` | `auto` or `manual`. |
 | `equipment` | Any of `child_seat`, `snow_tire`, `gps`, `etc`, `wifi`, `antiskid_chain`, `extra_driver`; the car must offer all listed. |
 | `driveType` | `awd`, `fwd` or `rwd`. |
+
+Do not send `vehicleNames`: the model filter does not match reliably at present.
+When the user names a model, filter by its brand and point out the matching cars.
 
 Pickups in mainland China are not supported; say so instead of calling the tool.
 
@@ -189,7 +192,8 @@ Example:
 - Car rental results are the few cars Trip.com recommends, not every match.
   Their first line gives the pickup and return place and time actually
   searched; check it matches what the user asked. Offer the "All cars" link
-  when the user wants more choice. Car prices are reference prices.
+  when the user wants more choice. Car prices are reference prices. The
+  supplier rating ("rated 8.2") is out of 10, not out of 5.
 - When a car search says filters were not applied or were loosened, tell the
   user which cars do not match what they asked for.
 - Note the date formats differ: hotels use `yyyyMMdd`; flights and trains use

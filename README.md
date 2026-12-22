@@ -213,8 +213,8 @@ results.
   extension, plus a plain MCP endpoint for everything else.
 - **Zero setup.** No API key, no account, no local process. The agent talks to
   a managed endpoint operated by Trip.com.
-- **Read-only by design.** All four tools search. Booking and payment happen on
-  Trip.com, after the user follows a result link.
+- **Read-only by design.** Every tool the server exposes is read-only. Booking
+  and payment happen on Trip.com, after the user follows a result link.
 - **Skill-guided calls.** [`SKILL.md`](skills/trip-travel-search/SKILL.md)
   encodes field rules, date formats and retry behaviour, so the model fills the
   technical fields itself and only asks the user for trip details.
@@ -329,7 +329,7 @@ Required: `head`, `pickup`, `pickupTime`, `dropoffTime`.
 | `pickup` | `name` (airport, station, hotel or address) is enough; optional `cityName`, `locationType`, `locationCode` (IATA code of an airport), `latitude` + `longitude` |
 | `dropoff` | Same shape as `pickup`; omit it to return the car at the pickup place |
 | `pickupTime`, `dropoffTime` | Local time as `yyyy-MM-dd HH:mm`; `dropoffTime` must be later than `pickupTime` |
-| `filters` | Optional: `vehicleGroups` (one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`), `brands`, `vehicleNames`, `seats` (`{"min": 5}` or `{"exact": 7}`), `transmission` (`auto` \| `manual`), `equipment`, `driveType` (`awd` \| `fwd` \| `rwd`) |
+| `filters` | Optional: `vehicleGroups` (one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`), `brands` (names in the language of `head.locale`), `seats` (`{"min": 5}` or `{"exact": 7}`), `transmission` (`auto` \| `manual`), `equipment`, `driveType` (`awd` \| `fwd` \| `rwd`) |
 
 Pickups in mainland China are not supported. The result is the few cars
 Trip.com recommends, not every match; it also carries a link to the full list.
@@ -398,7 +398,7 @@ tool calls. All search logic runs server-side.
 ├── .antigravity-plugin/plugin.json     Antigravity plugin manifest
 ├── gemini-extension.json               Gemini CLI extension manifest
 ├── server.json                         Official MCP Registry entry
-├── skills/trip-travel-search/SKILL.md  Calling conventions for the four tools
+├── skills/trip-travel-search/SKILL.md  Calling conventions for the search tools
 ├── assets/icon.png                     512×512 listing icon
 └── .github/workflows/
     └── publish-mcp-registry.yml        Publishes server.json via GitHub OIDC
@@ -424,9 +424,9 @@ and the server URL identical across all of them.
 6. **Gemini CLI** / **Antigravity**: nothing to do; both install from `main`.
 
 > [!IMPORTANT]
-> The Hermes catalog lists this plugin with `full` trust because all four tools
-> are read-only. Any future tool that writes data or takes payment must ship as a
-> new pinned version with the server marked `untrusted`.
+> The Hermes catalog lists this plugin with `full` trust because every tool the
+> server exposes is read-only. Any future tool that writes data or takes payment
+> must ship as a new pinned version with the server marked `untrusted`.
 
 ## Support
 
