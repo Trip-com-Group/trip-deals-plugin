@@ -1,11 +1,11 @@
 ---
 name: trip-travel-search
-description: Search Trip.com for hotels, flights, and trains with the trip MCP server's search_hotels, search_flights, and search_trains tools. Use when the user wants to find or compare hotels for given dates, flight fares for a route, or train tickets between stations or cities. Search only; booking happens on Trip.com.
+description: Search Trip.com for hotels, flights, trains, and car rentals with the trip MCP server's search_hotels, search_flights, search_trains, and search_car_rentals tools. Use when the user wants to find or compare hotels for given dates, flight fares for a route, train tickets between stations or cities, or rental cars for a pickup place and time. Search only; booking happens on Trip.com.
 ---
 
 # Trip.com travel search
 
-The `trip` MCP server offers three read-only tools. None of them books anything:
+The tools of the `trip` MCP server are read-only. None of them books anything:
 every result carries a Trip.com link, and the user completes the booking there.
 
 ## When to use
@@ -13,6 +13,7 @@ every result carries a Trip.com link, and the user completes the booking there.
 - The user wants hotels in a place for specific dates: `search_hotels`.
 - The user wants flight fares for a route and dates: `search_flights`.
 - The user wants train tickets between stations or cities: `search_trains`.
+- The user wants to rent a car at a place for given times: `search_car_rentals`.
 
 Ask the user only for missing trip details (place, dates, number of travellers).
 Fill the technical fields below yourself.
@@ -138,15 +139,65 @@ Example (return, step 2 — inbound):
 }
 ```
 
+## search_car_rentals
+
+Required: `head`, `pickup`, `pickupTime`, `dropoffTime`.
+
+| Field | Rule |
+| --- | --- |
+| `head.locale` | `language-REGION`, e.g. `en-US` or `zh-HK`. The region is required; `en` alone is rejected. |
+| `head.currency` | Three-letter code, e.g. `USD`. |
+| `head.deviceType` | Optional. `Desktop` (default) or `Mobile`. |
+| `pickup.name` | Airport, station, hotel or address name, e.g. `Los Angeles International Airport`. The name alone is enough. |
+| `pickup` extras | Optional: `cityName`, `locationType` (`airport`, `train`, `city`, `other`), `locationCode` (IATA code of an airport), `latitude` with `longitude` (always both). |
+| `dropoff` | Same shape as `pickup`. Omit it when the car is returned at the pickup place. |
+| `pickupTime`, `dropoffTime` | Local time at that place as `yyyy-MM-dd HH:mm`, e.g. `2027-01-20 10:00`. `dropoffTime` must be later than `pickupTime`. Ask the user when a time is unknown; do not invent one. |
+
+Optional `filters`, only for what the user asked for:
+
+| Filter | Rule |
+| --- | --- |
+| `vehicleGroups` | A list with exactly one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`. |
+| `brands` | A list of up to 10 brand names, written in the language of `head.locale`: `["Toyota"]` with `en-US`, `["豐田"]` with `zh-HK`, `["トヨタ"]` with `ja-JP`. A name in another language is not applied. |
+| `seats` | Either `{"min": 5}` or `{"exact": 7}`, never both. |
+| `transmission` | `auto` or `manual`. |
+| `equipment` | Any of `child_seat`, `snow_tire`, `gps`, `etc`, `wifi`, `antiskid_chain`, `extra_driver`; the car must offer all listed. |
+| `driveType` | `awd`, `fwd` or `rwd`. |
+
+Do not send `vehicleNames`: the model filter does not match reliably at present.
+When the user names a model, filter by its brand and point out the matching cars.
+
+Pickups in mainland China are not supported; say so instead of calling the tool.
+
+Example:
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "USD"},
+  "pickup": {"name": "Los Angeles International Airport"},
+  "dropoff": {"name": "San Francisco International Airport"},
+  "pickupTime": "2027-01-20 10:00",
+  "dropoffTime": "2027-01-22 10:00",
+  "filters": {"vehicleGroups": ["suv"], "seats": {"min": 5}, "transmission": "auto"}
+}
+```
+
 ## Presenting results
 
-- Each tool returns a text list, one hotel, fare, or train per line, with a
+- Each tool returns a text list, one hotel, fare, train, or car per line, with a
   Trip.com link. Show the link for every option you mention, exactly as returned.
 - Hotel prices are reference prices. Flight fares are cached. Train fares are
   the lowest fare found. Tell the user the final price and availability are
   confirmed on the Trip.com page.
+- Car rental results are the few cars Trip.com recommends, not every match.
+  Their first line gives the pickup and return place and time actually
+  searched; check it matches what the user asked. Offer the "All cars" link
+  when the user wants more choice. Car prices are reference prices. The
+  supplier rating ("rated 8.2") is out of 10, not out of 5.
+- When a car search says filters were not applied or were loosened, tell the
+  user which cars do not match what they asked for.
 - Note the date formats differ: hotels use `yyyyMMdd`; flights and trains use
-  `yyyy-MM-dd`.
+  `yyyy-MM-dd`; car rentals use `yyyy-MM-dd HH:mm`.
 
 ## Pitfalls
 
@@ -154,6 +205,7 @@ Example (return, step 2 — inbound):
   once. The message says whether to ask the user.
 - The server is shared and rate limited. On a rate-limit error, wait a few
   seconds before retrying, and do not fan out many searches at once. Train
-  search is live and concurrency is tight; avoid parallel train searches.
+  and car rental searches are live and concurrency is tight; avoid parallel
+  train or car rental searches.
 - Do not send the user's name, email, phone or other personal details; the
   tools do not need them.

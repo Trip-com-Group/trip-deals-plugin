@@ -4,11 +4,11 @@
 
 # trip-deals
 
-**Search Trip.com hotels, flights, and trains from whatever AI agent you use.**<br />
+**Search Trip.com hotels, flights, trains, and car rentals from whatever AI agent you use.**<br />
 One command to install. No API key, no account, no local server.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.5-informational.svg)](plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.6-informational.svg)](plugin.json)
 [![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-v1-6f42c1.svg)](https://agent-plugins.org/specification)
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-black.svg)](https://modelcontextprotocol.io)
 <br />
@@ -160,7 +160,8 @@ In Grok Bot, add `trip-deals` as a custom connector:
 2. Click **Add a custom connector**.
 3. Enter the URL `https://ext-agent-api.trip.com/mcp`. No authentication is needed.
 4. Save. Trip.com then shows as **Connected** at the top of the list, and Grok
-   uses `search_hotels`, `search_flights`, and `search_trains` in chat.
+   uses `search_hotels`, `search_flights`, `search_trains`, and
+   `search_car_rentals` in chat.
 
 On [grok.com](https://grok.com/connectors), the same URL goes under
 **Connectors → New Connector → Custom**. On Grok Business and Enterprise, an
@@ -203,6 +204,8 @@ results.
 
 > Trains from London to Manchester on 10 January.
 
+> Rent an SUV at Los Angeles airport from 20 to 22 January.
+
 ## Why trip-deals
 
 - **Works where you already are.** One package, published to ClawHub, the
@@ -210,8 +213,8 @@ results.
   extension, plus a plain MCP endpoint for everything else.
 - **Zero setup.** No API key, no account, no local process. The agent talks to
   a managed endpoint operated by Trip.com.
-- **Read-only by design.** All three tools search. Booking and payment happen on
-  Trip.com, after the user follows a result link.
+- **Read-only by design.** Every tool the server exposes is read-only. Booking
+  and payment happen on Trip.com, after the user follows a result link.
 - **Skill-guided calls.** [`SKILL.md`](skills/trip-travel-search/SKILL.md)
   encodes field rules, date formats and retry behaviour, so the model fills the
   technical fields itself and only asks the user for trip details.
@@ -226,6 +229,7 @@ results.
 | `search_hotels` | Up to 20 hotels per page with star rating, review score, location, nightly and total price, Trip.com link | Live search; prices are reference prices |
 | `search_flights` | Up to 20 one-way or round-trip fares with airline, times, stops, Trip.com booking link | Cached fares |
 | `search_trains` | Up to 20 trains with times, duration, changes, lowest fare, Trip.com booking link | Live search; fares confirmed on Trip.com |
+| `search_car_rentals` | A few recommended rental cars with supplier, seats, transmission, daily and total price, Trip.com booking link, plus a link to the full list | Live search; prices are reference prices |
 
 <details>
 <summary><b><code>search_hotels</code></b>: request shape</summary>
@@ -314,6 +318,34 @@ the second call fails validation.
 
 </details>
 
+<details>
+<summary><b><code>search_car_rentals</code></b>: request shape</summary>
+
+Required: `head`, `pickup`, `pickupTime`, `dropoffTime`.
+
+| Field | Notes |
+| --- | --- |
+| `head` | `locale` as `language-REGION` (e.g. `en-US`, `zh-HK`; the region is required), `currency` (ISO 4217), optional `deviceType` (`Desktop` \| `Mobile`) |
+| `pickup` | `name` (airport, station, hotel or address) is enough; optional `cityName`, `locationType`, `locationCode` (IATA code of an airport), `latitude` + `longitude` |
+| `dropoff` | Same shape as `pickup`; omit it to return the car at the pickup place |
+| `pickupTime`, `dropoffTime` | Local time as `yyyy-MM-dd HH:mm`; `dropoffTime` must be later than `pickupTime` |
+| `filters` | Optional: `vehicleGroups` (one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`), `brands` (names in the language of `head.locale`), `seats` (`{"min": 5}` or `{"exact": 7}`), `transmission` (`auto` \| `manual`), `equipment`, `driveType` (`awd` \| `fwd` \| `rwd`) |
+
+Pickups in mainland China are not supported. The result is the few cars
+Trip.com recommends, not every match; it also carries a link to the full list.
+
+```json
+{
+  "head": {"locale": "en-US", "currency": "USD"},
+  "pickup": {"name": "Los Angeles International Airport"},
+  "pickupTime": "2027-01-20 10:00",
+  "dropoffTime": "2027-01-22 10:00",
+  "filters": {"vehicleGroups": ["suv"], "seats": {"min": 5}}
+}
+```
+
+</details>
+
 The authoritative schemas are the ones the server returns from `tools/list`.
 The calling conventions the model follows are in
 [`skills/trip-travel-search/SKILL.md`](skills/trip-travel-search/SKILL.md).
@@ -334,7 +366,8 @@ flowchart LR
     mcp --> hotels[search_hotels]
     mcp --> flights[search_flights]
     mcp --> trains[search_trains]
-    hotels & flights & trains -->|results + Trip.com links| model
+    mcp --> cars[search_car_rentals]
+    hotels & flights & trains & cars -->|results + Trip.com links| model
     model -->|options with links| user
     user -.->|books on| trip[Trip.com]
 ```
@@ -348,7 +381,7 @@ tool calls. All search logic runs server-side.
 | | |
 | --- | --- |
 | **Endpoint** | `https://ext-agent-api.trip.com/mcp`, operated by Trip.com |
-| **Sent** | Search criteria only: destination or route, dates, traveller counts, currency, country, locale |
+| **Sent** | Search criteria only: destination, route or pickup and return place, dates and times, traveller counts, currency, country, locale |
 | **Not sent** | Credentials, names, emails, phone numbers or other personal data. The skill instructs the model not to send them. |
 | **Attribution** | Result links carry Trip.com affiliate parameters identifying this plugin as the traffic source |
 | **Rate limits** | The endpoint is shared and rate limited. On a rate-limit error, retry after a few seconds and avoid fanning out parallel searches. |
@@ -365,7 +398,7 @@ tool calls. All search logic runs server-side.
 ├── .antigravity-plugin/plugin.json     Antigravity plugin manifest
 ├── gemini-extension.json               Gemini CLI extension manifest
 ├── server.json                         Official MCP Registry entry
-├── skills/trip-travel-search/SKILL.md  Calling conventions for the three tools
+├── skills/trip-travel-search/SKILL.md  Calling conventions for the search tools
 ├── assets/icon.png                     512×512 listing icon
 └── .github/workflows/
     └── publish-mcp-registry.yml        Publishes server.json via GitHub OIDC
@@ -391,9 +424,9 @@ and the server URL identical across all of them.
 6. **Gemini CLI** / **Antigravity**: nothing to do; both install from `main`.
 
 > [!IMPORTANT]
-> The Hermes catalog lists this plugin with `full` trust because all three tools
-> are read-only. Any future tool that writes data or takes payment must ship as a
-> new pinned version with the server marked `untrusted`.
+> The Hermes catalog lists this plugin with `full` trust because every tool the
+> server exposes is read-only. Any future tool that writes data or takes payment
+> must ship as a new pinned version with the server marked `untrusted`.
 
 ## Support
 
