@@ -1,0 +1,23 @@
+skills/trip-travel-search/SKILL.md
+  s_cac0fa09606ecf::t_569ba237bada3d 8,161,167-168
+  s_cac0fa09606ecf::t_81c50b7cf74b23 195-196
+README.md
+  s_cac0fa09606ecf::t_569ba237bada3d 217,332,401,427-428
+  s_cac0fa09606ecf::t_b38f1b92107397 216,429
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "6e970b93156d884e04ad9d77a522e81f80fc200a",
+  "prompts": {},
+  "sessions": {
+    "s_cac0fa09606ecf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a3b6e47-4601-4467-a904-bd091d1a3651",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "yanhui.liu <yanhui.liu@trip.com>"
+    }
+  }
+}
