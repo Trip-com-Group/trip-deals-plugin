@@ -163,8 +163,8 @@ Required: `head`, `pickup`, `pickupTime`, `dropoffTime`.
 
 | Field | Rule |
 | --- | --- |
-| `head.locale` | `language-REGION`, e.g. `en-US` or `zh-HK`. The region is required; `en` alone is rejected. |
-| `head.currency` | Three-letter code, e.g. `USD`. |
+| `head.locale` | Market/site `language-REGION`, e.g. `en-SG`, `en-US`, `en-XX`, or `zh-HK`. The region is required; `en` alone and `zh-CN` are not supported. Prefer a user-specified Trip.com site, market, or locale; otherwise combine the user's language and country/market (English falls back to `en-XX` when no dedicated site exists or the market is unknown; Chinese uses `zh-TW` in TW, `zh-SG` in SG, and `zh-HK` otherwise). Never infer `head.locale` from the pickup location, and keep the reply in the user's language regardless of `head.locale`. |
+| `head.currency` | Three-letter ISO 4217 code, e.g. `USD`. Use a user-stated currency first (e.g. `JPY`). Otherwise, when the user's country/market is known, automatically use its local currency without asking first (e.g. `SGD` for SG, `USD` for US, even for a pickup at Tokyo Narita). Never infer currency from the pickup location. Ask only when both a user-stated currency and the user's market are unknown; with the first returned prices, state the currency briefly and offer to switch if needed. |
 | `head.deviceType` | Optional. `Desktop` (default) or `Mobile`. |
 | `pickup.name` | Airport, station, hotel or address name, e.g. `Los Angeles International Airport`. The name alone is enough. |
 | `pickup` extras | Optional: `cityName`, `locationType` (`airport`, `train`, `city`, `other`), `locationCode` (IATA code of an airport), `latitude` with `longitude` (always both). |
@@ -185,7 +185,7 @@ Optional `filters`, only for what the user asked for:
 Do not send `vehicleNames`: the model filter does not match reliably at present.
 When the user names a model, filter by its brand and point out the matching cars.
 
-Pickups in mainland China are not supported; say so instead of calling the tool.
+Do not restrict the pickup region locally; let the server resolve coverage. Typical coverage is international destinations, Hong Kong, Macau, Taiwan, and five cities in mainland China (Shanghai, Beijing, Hangzhou, Guangzhou, Shenzhen), though this is a soft hint only—still call `search_car_rentals` for other pickup places rather than refusing locally, and use the returned error message if the server reports an unsupported or unresolved location.
 
 Example:
 
