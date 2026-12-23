@@ -1,0 +1,23 @@
+skills/trip-travel-search/SKILL.md
+  s_06de207a341ec0::t_28194740c5d14c 166-167
+  s_06de207a341ec0::t_d76d477d32d299 188
+README.md
+  s_06de207a341ec0::t_83077099296c77 336
+  s_06de207a341ec0::t_d3f276f419335d 342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "78096e476f4b782b58b1aeff32b8109be414b1bb",
+  "prompts": {},
+  "sessions": {
+    "s_06de207a341ec0": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_axl8jwwo3lg8",
+        "model": "gemini-4-hydrogen"
+      },
+      "human_author": "yanhui.liu <yanhui.liu@trip.com>"
+    }
+  }
+}
