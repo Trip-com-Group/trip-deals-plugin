@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "trip-deals",
   "displayName": "Trip.com",
-  "version": "0.1.6",
-  "description": "Search Trip.com hotels, flights, trains, and car rentals from your agent. Read-only: results link to Trip.com, where the user completes the booking.",
+  "version": "0.1.7",
+  "description": "Trip.com travel search. Temporarily unavailable: search is suspended while we improve it and will return in phases.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Find a 4-star hotel in Tokyo for 10 to 12 January, two adults",

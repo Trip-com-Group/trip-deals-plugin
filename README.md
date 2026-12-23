@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> **Service notice: search is temporarily unavailable.**
+> The search capabilities provided by this project are currently suspended while
+> we work on improving them. They will be developed further and reintroduced in
+> phases. Until then, the installation and usage instructions below are for
+> reference only. Updates will be posted in this repository. We apologize for
+> any inconvenience and thank you for your understanding.
+
 <div align="center">
 
 <img src="assets/icon.png" alt="Trip.com" width="96" height="96" />
@@ -8,7 +16,7 @@
 One command to install. No API key, no account, no local server.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.6-informational.svg)](plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.7-informational.svg)](plugin.json)
 [![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-v1-6f42c1.svg)](https://agent-plugins.org/specification)
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-black.svg)](https://modelcontextprotocol.io)
 <br />

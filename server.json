@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Trip-com-Group/trip-deals",
   "title": "Trip.com",
-  "description": "Search Trip.com hotels, flights, trains, and car rentals. Read-only: users book on Trip.com.",
-  "version": "0.1.6",
+  "description": "Trip.com travel search. Temporarily unavailable; search will return in phases.",
+  "version": "0.1.7",
   "websiteUrl": "https://www.trip.com",
   "repository": {
     "url": "https://github.com/Trip-com-Group/trip-deals-plugin",

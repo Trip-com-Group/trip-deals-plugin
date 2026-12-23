@@ -1,9 +1,27 @@
 ---
 name: trip-travel-search
-description: Search Trip.com for hotels, flights, trains, and car rentals with the trip MCP server's search_hotels, search_flights, search_trains, and search_car_rentals tools. Use when the user wants to find or compare hotels for given dates, flight fares for a route, train tickets between stations or cities, or rental cars for a pickup place and time. Search only; booking happens on Trip.com.
+description: Trip.com search for hotels, flights, trains, and car rentals through the trip MCP server. Search is temporarily suspended and the server may expose no search tools. Use when the user asks to search Trip.com or use this plugin, to check whether a search tool is available and, if not, tell the user the service is suspended.
 ---
 
 # Trip.com travel search
+
+## Service status: temporarily suspended
+
+Trip.com has suspended the search tools while it improves them. They will
+return in phases. Before following the rest of this skill, check whether the
+`trip` MCP server currently exposes the tool you need.
+
+If the tool is not listed, or a call says it is unavailable:
+
+- Tell the user that Trip.com search through this plugin is temporarily
+  unavailable. Do not give a return date; none has been announced.
+- Do not call the tool, retry, or ask the user to reinstall or reconfigure.
+- Do not invent results, prices, availability or Trip.com links, and do not
+  present information from other sources as Trip.com results.
+
+If the tool is listed, use it as described below.
+
+## About the tools
 
 The tools of the `trip` MCP server are read-only. None of them books anything:
 every result carries a Trip.com link, and the user completes the booking there.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "trip-deals",
-  "version": "0.1.6",
-  "description": "Search Trip.com hotels, flights, trains, and car rentals from your agent. Read-only: results link to Trip.com, where the user books.",
+  "version": "0.1.7",
+  "description": "Trip.com travel search. Temporarily unavailable: search is suspended while we improve it and will return in phases.",
   "author": {
     "name": "Trip.com Group",
     "url": "https://www.trip.com"
