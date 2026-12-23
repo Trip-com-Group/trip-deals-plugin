@@ -333,13 +333,13 @@ Required: `head`, `pickup`, `pickupTime`, `dropoffTime`.
 
 | Field | Notes |
 | --- | --- |
-| `head` | `locale` as `language-REGION` (e.g. `en-US`, `zh-HK`; the region is required), `currency` (ISO 4217), optional `deviceType` (`Desktop` \| `Mobile`) |
+| `head` | `locale` as market/site `language-REGION` (e.g. `en-SG`, `en-US`, `en-XX`, `zh-HK`; region required, no `zh-CN`), `currency` (ISO 4217), optional `deviceType` (`Desktop` \| `Mobile`) |
 | `pickup` | `name` (airport, station, hotel or address) is enough; optional `cityName`, `locationType`, `locationCode` (IATA code of an airport), `latitude` + `longitude` |
 | `dropoff` | Same shape as `pickup`; omit it to return the car at the pickup place |
 | `pickupTime`, `dropoffTime` | Local time as `yyyy-MM-dd HH:mm`; `dropoffTime` must be later than `pickupTime` |
 | `filters` | Optional: `vehicleGroups` (one of `suv`, `mpv`, `economy`, `comfort`, `luxury`, `sports`, `rv`, `minibus`, `pickup`), `brands` (names in the language of `head.locale`), `seats` (`{"min": 5}` or `{"exact": 7}`), `transmission` (`auto` \| `manual`), `equipment`, `driveType` (`awd` \| `fwd` \| `rwd`) |
 
-Pickups in mainland China are not supported. The result is the few cars
+Typical coverage includes international destinations, Hong Kong, Macau, Taiwan, and five mainland China cities (Shanghai, Beijing, Hangzhou, Guangzhou, Shenzhen); the server determines actual location coverage rather than blocking regions locally. The result is the few cars
 Trip.com recommends, not every match; it also carries a link to the full list.
 
 ```json
