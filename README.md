@@ -13,7 +13,7 @@
 # trip-deals
 
 **Search Trip.com hotels, flights, trains, and car rentals from whatever AI agent you use.**<br />
-Easy to install. No API key, no account, no local server.
+One command to install. No API key, no account, no local server.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.7-informational.svg)](plugin.json)
@@ -50,7 +50,7 @@ Easy to install. No API key, no account, no local server.
 
 ## Install
 
-Pick your agent and follow the setup instructions next to it.
+Pick your agent and run the line next to it. That's the whole setup.
 
 | Your agent | Install |
 | --- | --- |
