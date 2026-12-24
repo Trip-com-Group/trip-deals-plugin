@@ -13,7 +13,7 @@
 # trip-deals
 
 **Search Trip.com hotels, flights, trains, and car rentals from whatever AI agent you use.**<br />
-One command to install. No API key, no account, no local server.
+Easy to install. No API key, no account, no local server.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.7-informational.svg)](plugin.json)
@@ -35,7 +35,7 @@ One command to install. No API key, no account, no local server.
 <a href="#grok"><img src="https://github.com/xai-org.png?size=64" alt="Grok" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#any-other-mcp-client"><img src="https://cdn.simpleicons.org/modelcontextprotocol/000000/ffffff" alt="Any MCP client" height="40" align="center" /></a>
 
-<sub>OpenClaw · Hermes Agent · Gemini CLI · Antigravity · Muse · Claude · Grok · any MCP client</sub>
+<sub>OpenClaw · Hermes Agent · Gemini CLI · Antigravity · <a href="#pi">Pi</a> · Muse · Claude · Grok · any MCP client</sub>
 
 [Install](#install) ·
 [Try it](#try-it) ·
@@ -50,7 +50,7 @@ One command to install. No API key, no account, no local server.
 
 ## Install
 
-Pick your agent and run the line next to it. That's the whole setup.
+Pick your agent and follow the setup instructions next to it.
 
 | Your agent | Install |
 | --- | --- |
@@ -58,6 +58,7 @@ Pick your agent and run the line next to it. That's the whole setup.
 | <img src="https://github.com/NousResearch.png?size=64" alt="" height="20" align="center" /> **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
 | <img src="https://cdn.simpleicons.org/googlegemini" alt="" height="20" align="center" /> **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
 | <img src="https://cdn.simpleicons.org/google" alt="" height="20" align="center" /> **Antigravity** | `agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin` |
+| **Pi** | Install the skill and add the MCP server ([steps](#pi)) |
 | <img src="https://cdn.simpleicons.org/meta" alt="" height="20" align="center" /> **Muse** | Paste one sentence into a Muse chat ([copy it here](#muse)) |
 | <img src="https://cdn.simpleicons.org/claude" alt="" height="20" align="center" /> **Claude** | Add a custom connector with the server URL ([steps](#claude)) |
 | <img src="https://github.com/xai-org.png?size=64" alt="" height="20" align="center" /> **Grok** | Add a custom connector with the server URL ([steps](#grok)) |
@@ -123,6 +124,26 @@ agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin
 The plugin adds the `trip` MCP server and the `trip-travel-search` skill.
 
 </details>
+
+### Pi
+
+Tested with [`@earendil-works/pi-coding-agent`](https://github.com/earendil-works/pi)
+1.4.0, which supports Git packages and built-in MCP. Other Pi distributions or
+versions may require different MCP setup.
+
+```bash
+pi install git:github.com/Trip-com-Group/trip-deals-plugin
+pi mcp add trip --url https://ext-agent-api.trip.com/mcp
+```
+
+The first command installs this repository's `trip-travel-search` skill; the
+second configures the remote MCP server. If the server is already configured,
+avoid adding a duplicate. Run `/reload` in an existing Pi session or start a
+new one, then use `/mcp` to inspect the connection. From a terminal,
+`pi mcp list` also checks the configured servers.
+
+While search is suspended, the server may connect but expose no search tools;
+see the service notice at the top of this README.
 
 ### Muse
 
