@@ -35,7 +35,7 @@ One command to install. No API key, no account, no local server.
 <a href="#grok"><img src="https://github.com/xai-org.png?size=64" alt="Grok" height="40" align="center" /></a>&nbsp;&nbsp;&nbsp;
 <a href="#any-other-mcp-client"><img src="https://cdn.simpleicons.org/modelcontextprotocol/000000/ffffff" alt="Any MCP client" height="40" align="center" /></a>
 
-<sub>OpenClaw · Hermes Agent · Gemini CLI · Antigravity · Muse · Claude · Grok · any MCP client</sub>
+<sub>OpenClaw · Hermes Agent · Gemini CLI · Antigravity · <a href="#pi">Pi</a> · Muse · Claude · Grok · any MCP client</sub>
 
 [Install](#install) ·
 [Try it](#try-it) ·
@@ -58,6 +58,7 @@ Pick your agent and run the line next to it. That's the whole setup.
 | <img src="https://github.com/NousResearch.png?size=64" alt="" height="20" align="center" /> **Hermes Agent** | `hermes plugins install trip-deals && hermes plugins enable trip-deals` |
 | <img src="https://cdn.simpleicons.org/googlegemini" alt="" height="20" align="center" /> **Gemini CLI** | `gemini extensions install https://github.com/Trip-com-Group/trip-deals-plugin` |
 | <img src="https://cdn.simpleicons.org/google" alt="" height="20" align="center" /> **Antigravity** | `agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin` |
+| **Pi** | Install the skill and add the MCP server ([steps](#pi)) |
 | <img src="https://cdn.simpleicons.org/meta" alt="" height="20" align="center" /> **Muse** | Paste one sentence into a Muse chat ([copy it here](#muse)) |
 | <img src="https://cdn.simpleicons.org/claude" alt="" height="20" align="center" /> **Claude** | Add a custom connector with the server URL ([steps](#claude)) |
 | <img src="https://github.com/xai-org.png?size=64" alt="" height="20" align="center" /> **Grok** | Add a custom connector with the server URL ([steps](#grok)) |
@@ -123,6 +124,19 @@ agy plugin install https://github.com/Trip-com-Group/trip-deals-plugin
 The plugin adds the `trip` MCP server and the `trip-travel-search` skill.
 
 </details>
+
+### Pi
+
+For [`@earendil-works/pi-coding-agent`](https://github.com/earendil-works/pi)
+(tested with 1.4.0):
+
+```bash
+pi install git:github.com/Trip-com-Group/trip-deals-plugin
+pi mcp add trip --url https://ext-agent-api.trip.com/mcp
+```
+
+Skip the second command if the MCP server is already configured. Run `/reload`
+in an existing session, then use `/mcp` to check the connection.
 
 ### Muse
 
