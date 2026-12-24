@@ -127,23 +127,16 @@ The plugin adds the `trip` MCP server and the `trip-travel-search` skill.
 
 ### Pi
 
-Tested with [`@earendil-works/pi-coding-agent`](https://github.com/earendil-works/pi)
-1.4.0, which supports Git packages and built-in MCP. Other Pi distributions or
-versions may require different MCP setup.
+For [`@earendil-works/pi-coding-agent`](https://github.com/earendil-works/pi)
+(tested with 1.4.0):
 
 ```bash
 pi install git:github.com/Trip-com-Group/trip-deals-plugin
 pi mcp add trip --url https://ext-agent-api.trip.com/mcp
 ```
 
-The first command installs this repository's `trip-travel-search` skill; the
-second configures the remote MCP server. If the server is already configured,
-avoid adding a duplicate. Run `/reload` in an existing Pi session or start a
-new one, then use `/mcp` to inspect the connection. From a terminal,
-`pi mcp list` also checks the configured servers.
-
-While search is suspended, the server may connect but expose no search tools;
-see the service notice at the top of this README.
+Skip the second command if the MCP server is already configured. Run `/reload`
+in an existing session, then use `/mcp` to check the connection.
 
 ### Muse
 
